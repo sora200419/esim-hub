@@ -63,6 +63,11 @@ export function buildApp(deps: Deps, opts: HttpOptions): FastifyInstance {
   app.setErrorHandler((err, _req, reply) => {
     if (err instanceof DomainError) return reply.status(err.httpStatus).send({ error: { code: err.code, message: err.message } });
     if (err instanceof ZodError) return reply.status(400).send({ error: { code: 'VALIDATION_FAILED', message: err.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') } });
+    if (typeof err === 'object' && err !== null && 'statusCode' in err && typeof err.statusCode === 'number' && err.statusCode >= 400 && err.statusCode < 500) {
+      const code = 'code' in err && typeof err.code === 'string' ? err.code : 'BAD_REQUEST';
+      const message = 'message' in err && typeof err.message === 'string' ? err.message : 'Bad request';
+      return reply.status(err.statusCode).send({ error: { code, message } });
+    }
     deps.log.error('unhandled error', { error: errorSummary(err) });
     return reply.status(500).send({ error: { code: 'INTERNAL', message: 'Internal error' } });
   });

@@ -20,7 +20,7 @@ const deps: Deps = {
   provider:
     config.provider.mode === 'http'
       ? new HttpProviderClient({ baseUrl: config.provider.baseUrl, accountId: config.provider.accountId, secret: config.provider.secret, timeoutMs: config.provider.timeoutMs })
-      : new FakeProvider(config.provider.webhookSecret),
+      : new FakeProvider(config.provider.webhookSecret, () => new Date(), Date.now().toString(36).toUpperCase()),
   marketplaces:
     config.marketplaces.mode === 'http'
       ? { SHOPEE: new ShopeeClient(config.marketplaces.shopee), LAZADA: new LazadaClient(config.marketplaces.lazada) }
