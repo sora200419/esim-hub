@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: file:./dev.db?connection_limit=1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.15.0 # same as local development
+          cache: npm
+      - name: Print versions
+        run: node --version && npm --version
+      - name: Install
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Test
+        run: npm test
+      - name: Setup from scratch (migrate + seed)
+        run: npm run setup
+      - name: Listing plan is valid and up to date
+        run: npm run listings -- --write && git diff --exit-code docs/LISTINGS.md README.md
